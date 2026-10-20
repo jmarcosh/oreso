@@ -230,6 +230,10 @@ data = {
         ('liverpool', 'rfid'): [0, 0],
         ('suburbia', 'rfid'): [0, 0],
         ('splendid', 'cami'): [0.15, 0.08],
+        ('leg3nd', 'shirt'): [0, 0],
+        ('leg3nd', 'pants'): [0, 0],
+        ('leg3nd', 'shorts'): [0, 0],
+
     },
 
     "factories": ["skypai", "apex", "clifton", "unitex", "glorymaster", "zhejiang", "xiamen", "etiflex", "everfashion",
