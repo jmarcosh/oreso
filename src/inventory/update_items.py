@@ -87,7 +87,7 @@ def add_inventory_cols_to_purchases(log_id: int, purchases: DataFrame, inventory
 
 
 def update_inventory_from_purchases(common_index: Index, inv_log: InventoryLog, purchases: DataFrame,
-                                    updated_inv: DataFrame):
+                                    updated_inv: DataFrame) -> tuple[DataFrame, DataFrame]:
     for df in [purchases, updated_inv]:
         normalize_date_cols(df)
     cols = updated_inv.columns.intersection(purchases.columns).difference([C.LOG_ID])
@@ -105,17 +105,17 @@ def update_inventory_from_purchases(common_index: Index, inv_log: InventoryLog, 
     return purchases, updated_inv
 
 
-def get_active_inactive_changes(common_index: Index, purchases: DataFrame, updated_inv: DataFrame) -> (
+def get_active_inactive_changes(config: dict, common_index: Index, purchases: DataFrame, updated_inv: DataFrame) -> (
         tuple[Index, Series, Series]):
-    active_to_inactive = get_from_active_to_inactive_index(common_index, purchases, updated_inv)
-    inactive_to_warehouse = get_from_inactive_to_warehouse_index(common_index, purchases)
-    inactive_to_on_order = get_from_inactive_to_on_order_index(common_index, purchases)
+    active_to_inactive = get_from_active_to_inactive_index(config, common_index, purchases, updated_inv)
+    inactive_to_warehouse = get_from_inactive_to_warehouse_index(config, common_index, purchases)
+    inactive_to_on_order = get_from_inactive_to_on_order_index(config, common_index, purchases)
     return active_to_inactive, inactive_to_warehouse, inactive_to_on_order
 
 
-def get_from_inactive_to_on_order_index(common_index: Index, purchases: DataFrame) -> Series:
+def get_from_inactive_to_on_order_index(config: dict, common_index: Index, purchases: DataFrame) -> Series:
     inactive_on_order_to_warehouse = ((~purchases.index.isin(common_index)) & (purchases[C.COST].isna()) &
-                                      (purchases[C.WAREHOUSE].isin(["techsmart"])))  # raise_error
+                                      (purchases[C.WAREHOUSE].isin(config.get('item_status').get('warehouse'))))  # raise_error
     if inactive_on_order_to_warehouse.any():
         st.write("Update these items to on_order")
         st.dataframe(purchases.loc[inactive_on_order_to_warehouse])
@@ -126,9 +126,9 @@ def get_from_inactive_to_on_order_index(common_index: Index, purchases: DataFram
     return inactive_on_order_to_on_order
 
 
-def get_from_inactive_to_warehouse_index(common_index: Index, purchases: DataFrame) -> Series:
+def get_from_inactive_to_warehouse_index(config:dict, common_index: Index, purchases: DataFrame) -> Series:
     inactive_warehouse_to_warehouse = ((~purchases.index.isin(common_index)) & (~purchases[C.COST].isna()) &
-                                       (purchases[C.WAREHOUSE].isin(["techsmart"])))
+                                       (purchases[C.WAREHOUSE].isin(config.get('item_status').get('warehouse'))))
     inactive_warehouse_to_on_order = ((~purchases.index.isin(common_index)) & (~purchases[C.COST].isna()) &
                                       (purchases[C.WAREHOUSE] == 'on_order'))  # _raise_error
     if inactive_warehouse_to_on_order.any():
@@ -138,10 +138,10 @@ def get_from_inactive_to_warehouse_index(common_index: Index, purchases: DataFra
     return inactive_warehouse_to_warehouse
 
 
-def get_from_active_to_inactive_index(common_index: Index, purchases: DataFrame, updated_inv: DataFrame):
+def get_from_active_to_inactive_index(config: dict, common_index: Index, purchases: DataFrame, updated_inv: DataFrame):
     on_order_to_inactive_index = ((updated_inv.loc[common_index, C.WAREHOUSE] == 'on_order') &
                                   (purchases.loc[common_index, C.WAREHOUSE] == 'inactive'))
-    warehouse_to_inactive_index = ((updated_inv.loc[common_index, C.WAREHOUSE].isin(["techsmart"])) &
+    warehouse_to_inactive_index = ((updated_inv.loc[common_index, C.WAREHOUSE].isin(config.get('item_status').get('warehouse'))) &
                                    (updated_inv.loc[common_index, C.INVENTORY] == 0) &
                                    (purchases.loc[common_index, C.WAREHOUSE] == 'inactive'))
     return common_index[on_order_to_inactive_index + warehouse_to_inactive_index]
@@ -151,9 +151,10 @@ def get_from_active_to_inactive_index(common_index: Index, purchases: DataFrame,
 def create_inbound_receipts_and_add_cost(common_index: Index, config: dict, delivery_date: str, log_id: int,
                                             purchases: DataFrame, sp: SharePointClient, action: str,
                                             updated_inv: DataFrame, logs: DataFrame) -> tuple[DataFrame, str,  list | None]:
-    on_order_to_warehouse_index = ((updated_inv.loc[common_index, C.WAREHOUSE] == 'on_order') &
-                                   (purchases.loc[common_index, C.WAREHOUSE].isin(['techsmart'])))
-    if not on_order_to_warehouse_index.any():
+    on_order_to_warehouse_mask = ((updated_inv.loc[common_index, C.WAREHOUSE] == 'on_order') &
+                                  (purchases.loc[common_index, C.WAREHOUSE].isin(config.get('item_status').get('warehouse'))))
+    on_order_to_warehouse_index = common_index[on_order_to_warehouse_mask.to_numpy()]
+    if on_order_to_warehouse_index.empty:
         return purchases, action, None
     receipt = create_goods_receipt_table_and_validate(on_order_to_warehouse_index, purchases, logs)
     receipt, proforma = calculate_costs_and_create_proforma(config, delivery_date, receipt)
@@ -228,7 +229,7 @@ def get_costing_parameters(config: dict):
     return brand_net_payments, cost_factor
 
 
-def create_goods_receipt_table_and_validate(on_order_to_warehouse_index: Series, purchases: DataFrame, logs: DataFrame) -> DataFrame:
+def create_goods_receipt_table_and_validate(on_order_to_warehouse_index: Index, purchases: DataFrame, logs: DataFrame) -> DataFrame:
     receipt = purchases.loc[on_order_to_warehouse_index].reset_index()
     warn_processed_orders(logs, receipt, "receipt")
     validate_goods_receipt_table(receipt)
@@ -327,7 +328,7 @@ def update_items_from_purchases_table(table, delivery_date):
     purchases, action, files_save_path = create_inbound_receipts_and_add_cost(common_index, config, delivery_date,
                                                                               log_id, purchases, sp, action,
                                                                               updated_inv, logs)
-    active_to_inactive, inactive_to_warehouse, inactive_to_on_order = get_active_inactive_changes(common_index, purchases, updated_inv)
+    active_to_inactive, inactive_to_warehouse, inactive_to_on_order = get_active_inactive_changes(config, common_index, purchases, updated_inv)
     purchases, updated_inv = update_inventory_from_purchases(common_index, inv_log, purchases, updated_inv)
     # updated_inv = reset_rows_and_columns_order(updated_inv, original_column_order)
     purchases, updated_inv = insert_and_delete_status_rows(active_to_inactive, inactive_to_on_order,

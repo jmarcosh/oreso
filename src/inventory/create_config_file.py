@@ -237,7 +237,7 @@ data = {
     },
 
     "factories": ["skypai", "apex", "clifton", "unitex", "glorymaster", "zhejiang", "xiamen", "etiflex", "everfashion",
-                  "na"],
+                  "na", "exworksusa"],
 
     "business_keys": ["basics", "fashion"],
     
@@ -245,7 +245,8 @@ data = {
               '38A', '36A', '34A', '32A', '30A', 'XXL', '2XL', 'XL', 'XS', 'M', 'L', 'S',
              '16', '14', '12', '10', '08', '06', '04', '8', '6', '4'],
 
-    "brand_net_payments": {"splendid": 0.88, "thatsit": 0.88, "piquenique": 0.88, "tahari": 0.79, "moncaramel": 0.88},
+    "brand_net_payments": {"splendid": 0.88, "thatsit": 0.88, "piquenique": 0.88, "tahari": 0.79, "moncaramel": 0.88,
+                           "leg3nd": 1},
     "cost_factor": 0.85,
     "proforma_rename": {C.INVOICE_NUM: C.INVOICE_NUM,
                         C.RD: C.RD,
@@ -255,7 +256,7 @@ data = {
                         C.UPC: C.UPC,
                         C.RECEIVED: "CANTIDAD",
                         C.COST: "PRECIO",},
-    "item_status": {"warehouse": ["techsmart"],
+    "item_status": {"warehouse": ["techsmart", "saruga"],
                     "on_order": ["on_order"],
                     "inactive": ["inactive"]}
 
