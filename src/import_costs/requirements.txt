@@ -1,0 +1,5 @@
+pandas~=2.3.3
+numpy~=2.3.4
+openpyxl~=3.1.0
+streamlit~=1.40.1
+sharepoint-api @ git+https://github.com/jmarcosh/sharepoint_api.git@master
