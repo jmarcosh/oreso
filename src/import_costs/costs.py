@@ -132,7 +132,8 @@ def compute_import_costs(params: dict, customs_data: pd.DataFrame | None, produc
     net_wholesale_price = product_data[C.WHOLESALE_PRICE] * [brand_net_payments[x] for x in product_data[C.BRAND]]
     unit_margin = 1 - (unit_basic_cost_mx / 1.16) / net_wholesale_price
 
-    basic_cost = pd.DataFrame({'STYLE': product_data[C.STYLE], 'QUANTITY': product_data[C.RECEIVED],
+    basic_cost = pd.DataFrame({'RD': product_data[C.RD], 'UPC': product_data[C.UPC],
+                               'STYLE': product_data[C.STYLE], 'QUANTITY': product_data[C.RECEIVED],
                                'FOB': product_data[C.FOB], 'COST_US': unit_basic_cost_mx / goods_xe,
                                'GOODS_MX': unit_origin_cost_mx, 'FREIGHT_MX': unit_freight_mx,
                                'COMMISSION_MX': unit_commission_mx, 'TAX_MX': unit_tax_mx,
@@ -140,11 +141,11 @@ def compute_import_costs(params: dict, customs_data: pd.DataFrame | None, produc
                                'OTHER_CHARGES_MX': unit_other_charges_mx,
                                'COST_MX': unit_basic_cost_mx, 'COST_MX_NO_IVA': unit_basic_cost_mx /1.16,
                                'NET_WHOLESALE_PRICE': net_wholesale_price,
-                               'MARGIN': unit_margin, 'MARGIN_MX': net_wholesale_price - unit_basic_cost_mx / 1.16})
+                               'MARGIN': unit_margin,})
 
     comparison = total_payments_mx + transfer_commission_mx + customs_retention_mx * retention_rate - \
         product_data[C.RECEIVED] @ unit_basic_cost_mx
-    diagnostics['difference_payments_vs_basic_cost'] = comparison
+    diagnostics['Difference Payments vs Basic Cost'] = comparison
 
     if abs(comparison) > 3 or np.isnan(comparison):
         comparisons = {
