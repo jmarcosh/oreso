@@ -184,7 +184,7 @@ def compute_import_costs(params: dict, customs_data: pd.DataFrame | None, produc
     indicator_weights = indicator['QUANTITY'] / indicator['QUANTITY'].sum()
     total_row = ['TOTAL', indicator['QUANTITY'].sum()]
     for col in ['GOODS_MX', 'FREIGHT_MX', 'COMMISSION_MX', 'TAX_MX', 'RETENTION_MX', 'OTHER_CHARGES_MX', 'COST_MX',
-                'NET_WHOLESALE_PRICE_MX', 'MARGIN', 'FOB', 'IMPORT_FACTOR']:
+        'COST_MX_NO_IVA', 'NET_WHOLESALE_PRICE_MX', 'MARGIN', 'FOB', 'IMPORT_FACTOR']:
         total_row.append(indicator[col].dot(indicator_weights))
 
     indicator.loc[len(indicator)] = total_row
