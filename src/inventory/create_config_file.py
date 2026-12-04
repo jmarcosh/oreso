@@ -46,6 +46,12 @@ data = {
         C.RD: C.RD,
     },
 
+    "promoda_rename": {
+        'Reference No': C.PO_NUM,
+        'Promoda Code': C.SKU,
+        'Units': C.ORDERED,
+    },
+
     "supplier_rename": {
         "SEASON": C.RD,
         C.RD: C.RD,
@@ -118,7 +124,7 @@ data = {
         "FOB+COMM", C.COST, C.RECEIVED_DATE, C.WAREHOUSE, C.INVOICE_NUM
     ],
 
-    "customers": ["liverpool", "suburbia", "interno"],
+    "customers": ["liverpool", "suburbia", "interno", "promoda"],
     "customers_rfid": ["liverpool", "suburbia"],
 
 
@@ -195,7 +201,8 @@ data = {
 
     "dn_discounts": {"liverpool": 0.045,
                      "suburbia": 0,
-                     "interno" : 0},
+                     "interno" : 0,
+                     "promoda" : 0},
 
     "dn_columns": [
         C.DELIVERED, C.STYLE, C.DESCRIPTION, C.UPC, C.SKU, C.CUSTOMER_COST

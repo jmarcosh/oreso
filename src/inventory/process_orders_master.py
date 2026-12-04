@@ -47,6 +47,9 @@ def run_process_orders(delivery_date:str, temp_paths:list =[]):
         if customer in config.get("customers_rfid"):
             po = run_process_customer_orders(sp, po, config, customer, delivery_date, files_save_path, log_id)
             txn_key = "V"
+        elif customer == 'promoda':
+            run_internal_orders(sp, po, config, customer, files_save_path)
+            txn_key = "V"
         else: # customer == 'interno':
             run_internal_orders(sp, po, config, customer, files_save_path)
             txn_key = po.loc[0, C.PO_NUM].rsplit("_", 1)[-1][0]

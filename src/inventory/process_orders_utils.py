@@ -24,7 +24,9 @@ def read_temp_files(temp_files):
         if filename.endswith(".xlsx"):
             po_dfs.append(pd.read_excel(temp_file))
         elif filename.endswith(".csv"):
-            po_dfs.append(pd.read_csv(temp_file, encoding="latin1"))
+            df = pd.read_csv(temp_file, encoding="latin1")
+            df.columns = df.columns.str.replace("\u00ef\u00bb\u00bf", "", regex=False)  # strip UTF-8 BOM
+            po_dfs.append(df)
         else:
             st.error(f"Unsupported file type: {filename}")
             st.stop()  # Stop the script immediately
@@ -69,8 +71,10 @@ def auto_assign_po_type(df):
         return 'supplier'
     elif 'OC_NUM' in df.columns:
         return 'interno'
+    elif 'Promoda Code' in df.columns:
+        return 'promoda'
     else:
-        st.error("Error: File must contain at least one of the following columns: # Prov, Num. Prov, FACTORY, or OC_NUM.")
+        st.error("Error: File must contain at least one of the following columns: # Prov, Num. Prov, FACTORY, OC_NUM, or Promoda Code.")
         st.stop()
 
 def auto_assign_matching_columns(df, lst):
