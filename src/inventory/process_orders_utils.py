@@ -142,7 +142,7 @@ def update_billing_record(sp, po_style, customer, delivery_date, config, txn_key
     br_columns = config["br_columns"]
     dn_discounts = config["dn_discounts"].get(customer, 0)
     br = sp.read_csv('FACTURACION/FACTURACION.csv')
-    po_br = po_style.copy()
+    po_br = po_style.copy().sort_values(by=[C.PO_NUM])
     po_br[C.DELIVERY_DATE] = datetime.strptime(delivery_date, "%m/%d/%Y")
     po_br[C.KEY] = txn_key[0] if txn_key else np.nan
     po_br[C.CUSTOMER] = customer.title()
