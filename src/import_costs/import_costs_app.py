@@ -56,7 +56,7 @@ def parameters_section():
     c1, c2, c3, c4 = st.columns(4)
     params['importer'] = c1.selectbox(
     "Importer",
-    options=["Operadora Jadoz", "Sense Intimate", "BSD Hoy"],
+    options=["Operadora Jadoz", "Sense Intimate", "BSD Hoy", "Mesader"],
     index=None,
     placeholder="Select an importer",)
     params['shipment_id'] = c2.text_input("Shipment ID", placeholder="ex. IS-26060")
