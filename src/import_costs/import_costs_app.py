@@ -102,7 +102,8 @@ def validate_parameters(params):
             float(amount)
             if pos[0] != '0':
                 for po in pos:
-                    int(po)
+                    if not po.strip().isalnum():
+                        raise ValueError(po)
     except (ValueError, IndexError):
         errors.append("Other charges format is invalid")
     return errors

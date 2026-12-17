@@ -40,13 +40,20 @@ def parse_other_charges(charges):
     return lst
 
 
+def normalize_po(x):
+    """Normalize a PO so numeric (112223, 112223.0) and alphanumeric ('112223a ') values compare equal as text."""
+    s = str(x).strip().upper()
+    return s[:-2] if s.endswith('.0') else s
+
+
 def _compute_unit_other_charges(df, general_weight, other_charges):
     unit_charges = pd.Series([0] * len(df))
+    df_pos = df[C.MOVEX_PO].map(normalize_po)
     for lst in other_charges:
         po_data_temp = []
         if lst[0][0] != '0':
             for num in lst[0]:
-                po_data_temp.append(df[df[C.MOVEX_PO] == int(num)])
+                po_data_temp.append(df[df_pos == normalize_po(num)])
             po_data = pd.concat(po_data_temp)
             total_po = po_data[C.RECEIVED] @ po_data[C.FOB]
             po_weight = po_data[C.FOB] / total_po
